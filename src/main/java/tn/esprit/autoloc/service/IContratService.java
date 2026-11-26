@@ -15,4 +15,7 @@ public interface IContratService {
     Contrat update(Long id, Contrat contrat);
 
     void deleteById(Long id);
+    List<Contrat> findContratsByVehicule(Long idVehicule);
+
+    Contrat affecterContratAReservation(Long idContrat, Long idReservation);
 }

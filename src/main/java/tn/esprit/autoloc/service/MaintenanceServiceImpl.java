@@ -93,4 +93,11 @@ public class MaintenanceServiceImpl implements IMaintenanceService {
                     "La date de fin ne peut pas être antérieure à la date de début");
         }
     }
+    @Override
+    public List<Maintenance> findMaintenancesByVehicule(Long idVehicule) {
+        if (!vehiculeRepository.existsById(idVehicule)) {
+            throw new ResourceNotFoundException("Vehicule", idVehicule);
+        }
+        return maintenanceRepository.findByVehiculeIdVehicule(idVehicule);
+    }
 }

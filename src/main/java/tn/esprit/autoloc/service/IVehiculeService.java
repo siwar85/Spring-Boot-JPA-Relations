@@ -19,4 +19,7 @@ public interface IVehiculeService {
     Vehicule affecterAAgence(Long idVehicule, Long idAgence);
 
     Vehicule affecterVehiculeAEquipement(Long idVehicule, Long idEquipement);
+    List<Vehicule> findVehiculesByContrat(Long idContrat);
+
+    List<Vehicule> findVehiculesByMaintenance(Long idMaintenance);
 }

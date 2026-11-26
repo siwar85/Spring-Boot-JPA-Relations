@@ -13,6 +13,8 @@ import tn.esprit.autoloc.repository.IVehiculeRepository;
 
 import java.math.BigDecimal;
 import java.util.List;
+import tn.esprit.autoloc.repository.IContratRepository;
+import tn.esprit.autoloc.repository.IMaintenanceRepository;
 
 @Service
 @RequiredArgsConstructor
@@ -21,6 +23,8 @@ public class VehiculeServiceImpl implements IVehiculeService {
     private final IVehiculeRepository vehiculeRepository;
     private final IAgenceRepository agenceRepository;
     private final IEquipementRepository equipementRepository;
+    private final IContratRepository contratRepository;
+    private final IMaintenanceRepository maintenanceRepository;
 
     @Override
     public Vehicule create(Vehicule vehicule) {
@@ -113,5 +117,20 @@ public class VehiculeServiceImpl implements IVehiculeService {
             throw new IllegalArgumentException(
                     "Le tarif journalier du véhicule ne doit pas être négatif");
         }
+    }
+    @Override
+    public List<Vehicule> findVehiculesByContrat(Long idContrat) {
+        if (!contratRepository.existsById(idContrat)) {
+            throw new ResourceNotFoundException("Contrat", idContrat);
+        }
+        return vehiculeRepository.findByReservationsContratIdContrat(idContrat);
+    }
+
+    @Override
+    public List<Vehicule> findVehiculesByMaintenance(Long idMaintenance) {
+        if (!maintenanceRepository.existsById(idMaintenance)) {
+            throw new ResourceNotFoundException("Maintenance", idMaintenance);
+        }
+        return vehiculeRepository.findVehiculesByMaintenanceId(idMaintenance);
     }
 }

@@ -15,4 +15,5 @@ public interface IReservationService {
     Reservation update(Long id, Reservation reservation);
 
     void deleteById(Long id);
+    Reservation affecterReservationAVehicule(Long idReservation, Long idVehicule);
 }

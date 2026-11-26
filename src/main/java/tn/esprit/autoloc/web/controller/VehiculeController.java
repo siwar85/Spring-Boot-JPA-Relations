@@ -82,4 +82,22 @@ public class VehiculeController {
     public void deleteById(@PathVariable Long id) {
         vehiculeService.deleteById(id);
     }
+    @Operation(summary = "Lister les véhicules d'un contrat")
+    @GetMapping("/contrat/{idContrat}")
+    public List<VehiculeDto> findVehiculesByContrat(
+            @PathVariable @Positive(message = "L'identifiant du contrat doit être strictement positif")
+            Long idContrat) {
+        return vehiculeService.findVehiculesByContrat(idContrat).stream()
+                .map(mapper::toDto).toList();
+    }
+
+    @Operation(summary = "Lister les véhicules d'une maintenance")
+    @GetMapping("/maintenance/{idMaintenance}")
+    public List<VehiculeDto> findVehiculesByMaintenance(
+            @PathVariable @Positive(message = "L'identifiant de la maintenance doit être strictement positif")
+            Long idMaintenance) {
+        return vehiculeService.findVehiculesByMaintenance(idMaintenance).stream()
+                .map(mapper::toDto).toList();
+    }
 }
+

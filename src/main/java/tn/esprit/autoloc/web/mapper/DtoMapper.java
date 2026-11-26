@@ -1,6 +1,9 @@
 package tn.esprit.autoloc.web.mapper;
 
-import org.springframework.stereotype.Component;
+import org.mapstruct.AfterMapping;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.domain.Client;
 import tn.esprit.autoloc.domain.Contrat;
@@ -20,190 +23,97 @@ import tn.esprit.autoloc.web.dto.PaiementDto;
 import tn.esprit.autoloc.web.dto.ReservationDto;
 import tn.esprit.autoloc.web.dto.VehiculeDto;
 
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
-
 /**
- * Conversion entité <-> DTO.
- * Les liens entre entités (agence, client, véhicule...) ne sont pas posés par
- * toEntity : ils se font avec les méthodes d'affectation.
+ * Conversion entité <-> DTO générée par MapStruct (classe DtoMapperImpl créée à la compilation).
+ * Les liens entre entités (agence, client, véhicule...) ne sont pas posés par toEntity :
+ * ils se font avec les méthodes d'affectation.
  */
-@Component
-public class DtoMapper {
+@Mapper(componentModel = "spring")
+public interface DtoMapper {
 
     // ----- Agence -----
-    public AgenceDto toDto(Agence agence) {
-        return new AgenceDto(agence.getIdAgence(), agence.getNom(), agence.getVille(),
-                agence.getAdresse(), agence.getTelephone());
-    }
+    AgenceDto toDto(Agence agence);
 
-    public Agence toEntity(AgenceDto dto) {
-        Agence agence = new Agence();
-        agence.setNom(dto.nom());
-        agence.setVille(dto.ville());
-        agence.setAdresse(dto.adresse());
-        agence.setTelephone(dto.telephone());
-        return agence;
-    }
+    @Mapping(target = "idAgence", ignore = true)
+    @Mapping(target = "vehicules", ignore = true)
+    @Mapping(target = "employes", ignore = true)
+    Agence toEntity(AgenceDto dto);
 
     // ----- Client -----
-    public ClientDto toDto(Client client) {
-        return new ClientDto(client.getIdClient(), client.getNom(), client.getPrenom(),
-                client.getEmail(), client.getTelephone(), client.getNumPermis(),
-                client.getDateInscription());
-    }
+    ClientDto toDto(Client client);
 
-    public Client toEntity(ClientDto dto) {
-        Client client = new Client();
-        client.setNom(dto.nom());
-        client.setPrenom(dto.prenom());
-        client.setEmail(dto.email());
-        client.setTelephone(dto.telephone());
-        client.setNumPermis(dto.numPermis());
-        client.setDateInscription(dto.dateInscription());
-        return client;
-    }
+    @Mapping(target = "idClient", ignore = true)
+    @Mapping(target = "reservations", ignore = true)
+    Client toEntity(ClientDto dto);
 
     // ----- Employe -----
-    public EmployeDto toDto(Employe employe) {
-        Agence agence = employe.getAgence();
-        return new EmployeDto(employe.getIdEmploye(), employe.getNom(), employe.getPrenom(),
-                employe.getRole(),
-                agence != null ? agence.getIdAgence() : null,
-                agence != null ? agence.getNom() : null);
-    }
+    @Mapping(source = "agence.idAgence", target = "idAgence")
+    @Mapping(source = "agence.nom", target = "nomAgence")
+    EmployeDto toDto(Employe employe);
 
-    public Employe toEntity(EmployeDto dto) {
-        Employe employe = new Employe();
-        employe.setNom(dto.nom());
-        employe.setPrenom(dto.prenom());
-        employe.setRole(dto.role());
-        return employe;
-    }
+    @Mapping(target = "idEmploye", ignore = true)
+    @Mapping(target = "agence", ignore = true)
+    Employe toEntity(EmployeDto dto);
 
     // ----- Equipement -----
-    public EquipementDto toDto(Equipement equipement) {
-        return new EquipementDto(equipement.getIdEquipement(), equipement.getLibelle());
-    }
+    EquipementDto toDto(Equipement equipement);
 
-    public Equipement toEntity(EquipementDto dto) {
-        Equipement equipement = new Equipement();
-        equipement.setLibelle(dto.libelle());
-        return equipement;
-    }
+    @Mapping(target = "idEquipement", ignore = true)
+    @Mapping(target = "vehicules", ignore = true)
+    Equipement toEntity(EquipementDto dto);
 
     // ----- Vehicule -----
-    public VehiculeDto toDto(Vehicule vehicule) {
-        Agence agence = vehicule.getAgence();
-        Set<EquipementDto> equipements = vehicule.getEquipements().stream()
-                .map(this::toDto)
-                .collect(Collectors.toCollection(LinkedHashSet::new));
-        return new VehiculeDto(
-                vehicule.getIdVehicule(),
-                vehicule.getImmatriculation(),
-                vehicule.getMarque(),
-                vehicule.getModele(),
-                vehicule.getCategorie(),
-                vehicule.getTarifJournalier(),
-                vehicule.getStatut(),
-                agence != null ? agence.getIdAgence() : null,
-                agence != null ? agence.getNom() : null,
-                equipements
-        );
-    }
+    // ----- Vehicule -----
+    @Mapping(source = "agence.idAgence", target = "idAgence")
+    @Mapping(source = "agence.nom", target = "nomAgence")
+    VehiculeDto toDto(Vehicule vehicule);
 
-    public Vehicule toEntity(VehiculeDto dto) {
-        Vehicule vehicule = new Vehicule();
-        vehicule.setImmatriculation(dto.immatriculation());
-        vehicule.setMarque(dto.marque());
-        vehicule.setModele(dto.modele());
-        vehicule.setCategorie(dto.categorie());
-        vehicule.setTarifJournalier(dto.tarifJournalier());
-        vehicule.setStatut(dto.statut());
-        return vehicule;
-    }
-
+    @Mapping(target = "idVehicule", ignore = true)
+    @Mapping(target = "agence", ignore = true)
+    @Mapping(target = "reservations", ignore = true)
+    @Mapping(target = "equipements", ignore = true)
+    Vehicule toEntity(VehiculeDto dto);
     // ----- Maintenance -----
-    public MaintenanceDto toDto(Maintenance maintenance) {
-        Vehicule vehicule = maintenance.getVehicule();
-        return new MaintenanceDto(
-                maintenance.getIdMaintenance(),
-                maintenance.getDateDebut(),
-                maintenance.getDateFin(),
-                maintenance.getDescription(),
-                vehicule != null ? vehicule.getIdVehicule() : null,
-                vehicule != null ? vehicule.getImmatriculation() : null
-        );
-    }
+    @Mapping(source = "vehicule.idVehicule", target = "idVehicule")
+    @Mapping(source = "vehicule.immatriculation", target = "immatriculationVehicule")
+    MaintenanceDto toDto(Maintenance maintenance);
 
-    public Maintenance toEntity(MaintenanceDto dto) {
-        Maintenance maintenance = new Maintenance();
-        maintenance.setDateDebut(dto.dateDebut());
-        maintenance.setDateFin(dto.dateFin());
-        maintenance.setDescription(dto.description());
-        return maintenance;
-    }
+    @Mapping(target = "idMaintenance", ignore = true)
+    @Mapping(target = "vehicule", ignore = true)
+    Maintenance toEntity(MaintenanceDto dto);
 
     // ----- Reservation -----
-    public ReservationDto toDto(Reservation reservation) {
-        Client client = reservation.getClient();
-        Vehicule vehicule = reservation.getVehicule();
-        return new ReservationDto(reservation.getIdReservation(), reservation.getDateDebut(),
-                reservation.getDateFin(), reservation.getStatut(),
-                client != null ? client.getIdClient() : null,
-                vehicule != null ? vehicule.getIdVehicule() : null);
-    }
+    @Mapping(source = "client.idClient", target = "idClient")
+    @Mapping(source = "vehicule.idVehicule", target = "idVehicule")
+    ReservationDto toDto(Reservation reservation);
 
-    public Reservation toEntity(ReservationDto dto) {
-        Reservation reservation = new Reservation();
-        reservation.setDateDebut(dto.dateDebut());
-        reservation.setDateFin(dto.dateFin());
-        reservation.setStatut(dto.statut());
-        return reservation;
-    }
+    @Mapping(target = "idReservation", ignore = true)
+    @Mapping(target = "client", ignore = true)
+    @Mapping(target = "vehicule", ignore = true)
+    @Mapping(target = "contrat", ignore = true)
+    Reservation toEntity(ReservationDto dto);
 
     // ----- Paiement -----
-    public PaiementDto toDto(Paiement paiement) {
-        Contrat contrat = paiement.getContrat();
-        return new PaiementDto(paiement.getIdPaiement(), paiement.getMontant(),
-                paiement.getDatePaiement(), paiement.getModePaiement(),
-                contrat != null ? contrat.getIdContrat() : null);
-    }
+    @Mapping(source = "contrat.idContrat", target = "idContrat")
+    PaiementDto toDto(Paiement paiement);
 
-    public Paiement toEntity(PaiementDto dto) {
-        Paiement paiement = new Paiement();
-        paiement.setMontant(dto.montant());
-        paiement.setDatePaiement(dto.datePaiement());
-        paiement.setModePaiement(dto.modePaiement());
-        return paiement;
-    }
+    @Mapping(target = "idPaiement", ignore = true)
+    @Mapping(target = "contrat", ignore = true)
+    Paiement toEntity(PaiementDto dto);
 
-    // ----- Contrat (composition : un contrat contient ses paiements) -----
-    public ContratDto toDto(Contrat contrat) {
-        Reservation reservation = contrat.getReservation();
-        List<PaiementDto> paiements = contrat.getPaiements().stream()
-                .map(this::toDto)
-                .toList();
-        return new ContratDto(contrat.getIdContrat(), contrat.getDateSignature(),
-                contrat.getMontantTotal(), contrat.isValide(),
-                reservation != null ? reservation.getIdReservation() : null,
-                paiements);
-    }
+    // ----- Contrat (un contrat contient ses paiements) -----
+    @Mapping(source = "reservation.idReservation", target = "idReservation")
+    ContratDto toDto(Contrat contrat);
 
-    public Contrat toEntity(ContratDto dto) {
-        Contrat contrat = new Contrat();
-        contrat.setDateSignature(dto.dateSignature());
-        contrat.setMontantTotal(dto.montantTotal());
-        contrat.setValide(dto.valide());
-        if (dto.paiements() != null) {
-            for (PaiementDto paiementDto : dto.paiements()) {
-                Paiement paiement = toEntity(paiementDto);
-                paiement.setContrat(contrat);      // chaque paiement référence son contrat
-                contrat.getPaiements().add(paiement);
-            }
+    @Mapping(target = "idContrat", ignore = true)
+    @Mapping(target = "reservation", ignore = true)
+    Contrat toEntity(ContratDto dto);
+
+    // Chaque paiement doit référencer son contrat (clé étrangère côté Paiement)
+    @AfterMapping
+    default void lierPaiementsAuContrat(@MappingTarget Contrat contrat) {
+        if (contrat.getPaiements() != null) {
+            contrat.getPaiements().forEach(paiement -> paiement.setContrat(contrat));
         }
-        return contrat;
     }
 }

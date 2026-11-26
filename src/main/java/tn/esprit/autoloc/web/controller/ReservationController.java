@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.autoloc.service.IReservationService;
 import tn.esprit.autoloc.web.dto.ReservationDto;
 import tn.esprit.autoloc.web.mapper.DtoMapper;
-
+import jakarta.validation.constraints.Positive;
 import java.util.List;
 
 @RestController
@@ -59,5 +59,14 @@ public class ReservationController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteById(@PathVariable Long id) {
         reservationService.deleteById(id);
+    }
+    @Operation(summary = "Affecter une réservation à un véhicule")
+    @PutMapping("/{idReservation}/vehicule/{idVehicule}")
+    public ReservationDto affecterReservationAVehicule(
+            @PathVariable @Positive(message = "L'identifiant de la réservation doit être strictement positif")
+            Long idReservation,
+            @PathVariable @Positive(message = "L'identifiant du véhicule doit être strictement positif")
+            Long idVehicule) {
+        return mapper.toDto(reservationService.affecterReservationAVehicule(idReservation, idVehicule));
     }
 }

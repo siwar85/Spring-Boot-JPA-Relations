@@ -61,9 +61,13 @@ public class Vehicule {
     @ManyToOne(fetch = FetchType.LAZY)
     private Agence agence;
 
-    @OneToMany(mappedBy = "vehicule", cascade = CascadeType.PERSIST, fetch = FetchType.LAZY)
+
+
+    // Côté inverse de Reservation.vehicule (aucune colonne en plus en base)
+    @OneToMany(mappedBy = "vehicule", fetch = FetchType.LAZY)
     @JsonIgnore
-    private List<Maintenance> maintenances = new ArrayList<>();
+    private List<Reservation> reservations = new ArrayList<>();
+
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(name = "vehicule_equipement")
     private Set<Equipement> equipements = new HashSet<>();

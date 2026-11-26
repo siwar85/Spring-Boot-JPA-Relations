@@ -7,13 +7,15 @@ import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IReservationRepository;
 
 import java.util.List;
-
+import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.repository.IVehiculeRepository;
 @Service
 @RequiredArgsConstructor
 public class ReservationServiceImpl implements IReservationService {
 
     private final IReservationRepository reservationRepository;
-
+    private final IVehiculeRepository vehiculeRepository;
     @Override
     public Reservation create(Reservation reservation) {
         if (reservation.getIdReservation() != null) {
@@ -62,5 +64,20 @@ public class ReservationServiceImpl implements IReservationService {
             throw new IllegalArgumentException(
                     "La date de fin ne peut pas être antérieure à la date de début");
         }
+    }
+    @Override
+    @Transactional
+    public Reservation affecterReservationAVehicule(Long idReservation, Long idVehicule) {
+        Reservation reservation = findById(idReservation);
+        Vehicule vehicule = vehiculeRepository.findById(idVehicule)
+                .orElseThrow(() -> new ResourceNotFoundException("Vehicule", idVehicule));
+
+        if (reservation.getVehicule() != null
+                && reservation.getVehicule().getIdVehicule().equals(idVehicule)) {
+            throw new IllegalArgumentException("La réservation est déjà affectée à ce véhicule");
+        }
+
+        reservation.setVehicule(vehicule);
+        return reservationRepository.save(reservation);
     }
 }

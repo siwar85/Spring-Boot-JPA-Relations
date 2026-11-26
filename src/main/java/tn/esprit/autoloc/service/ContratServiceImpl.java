@@ -8,12 +8,18 @@ import tn.esprit.autoloc.repository.IContratRepository;
 
 import java.math.BigDecimal;
 import java.util.List;
-
+import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.autoloc.domain.Reservation;
+import tn.esprit.autoloc.repository.IReservationRepository;
+import tn.esprit.autoloc.repository.IVehiculeRepository;
 @Service
 @RequiredArgsConstructor
 public class ContratServiceImpl implements IContratService {
 
     private final IContratRepository contratRepository;
+    private final IVehiculeRepository vehiculeRepository;
+    private final IReservationRepository reservationRepository;
+
     @Override
     public Contrat create(Contrat contrat) {
         if (contrat.getIdContrat() != null) {
@@ -59,5 +65,32 @@ public class ContratServiceImpl implements IContratService {
             throw new IllegalArgumentException(
                     "Le montant total du contrat ne doit pas être négatif");
         }
+    }
+    @Override
+    public List<Contrat> findContratsByVehicule(Long idVehicule) {
+        if (!vehiculeRepository.existsById(idVehicule)) {
+            throw new ResourceNotFoundException("Vehicule", idVehicule);
+        }
+        return contratRepository.findByReservationVehiculeIdVehicule(idVehicule);
+    }
+
+    @Override
+    @Transactional
+    public Contrat affecterContratAReservation(Long idContrat, Long idReservation) {
+        Contrat contrat = findById(idContrat);
+        Reservation reservation = reservationRepository.findById(idReservation)
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation", idReservation));
+
+        Reservation actuelle = contrat.getReservation();
+        if (actuelle != null && actuelle.getIdReservation().equals(idReservation)) {
+            throw new IllegalArgumentException("Le contrat est déjà affecté à cette réservation");
+        }
+        // Relation OneToOne : une réservation ne peut avoir qu'un seul contrat
+        if (reservation.getContrat() != null) {
+            throw new IllegalArgumentException("Cette réservation possède déjà un contrat");
+        }
+
+        contrat.setReservation(reservation);
+        return contratRepository.save(contrat);
     }
 }
